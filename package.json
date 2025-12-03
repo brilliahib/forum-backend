@@ -9,9 +9,11 @@
     "@elysiajs/jwt": "^1.4.0",
     "@prisma/adapter-pg": "^7.1.0",
     "@prisma/client": "^7.1.0",
+    "bcrypt": "^6.0.0",
     "elysia": "latest"
   },
   "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
     "bun-types": "latest",
     "prisma": "^7.1.0"
   },
