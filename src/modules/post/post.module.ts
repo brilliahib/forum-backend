@@ -10,6 +10,7 @@ export const PostModule = new Elysia({ prefix: "/posts" })
       secret: process.env.JWT_SECRET!,
     })
   )
+
   .post(
     "/",
     async ({ jwt, headers, set, body }) => {
@@ -30,36 +31,30 @@ export const PostModule = new Elysia({ prefix: "/posts" })
       },
     }
   )
-  .get("/", () => PostController.getPosts(), {
-    query: t.Object({
-      page: t.Optional(t.Numeric()),
-      take: t.Optional(t.Numeric()),
-      search: t.Optional(t.String()),
-    }),
-    detail: {
-      summary: "Get Posts",
-      description: "Retrieve posts with pagination and search.",
-      tags: ["Posts"],
+
+  .get(
+    "/",
+    async ({ query }) => {
+      return PostController.getPosts();
     },
-  })
+    {
+      query: t.Object({
+        page: t.Optional(t.Numeric()),
+        take: t.Optional(t.Numeric()),
+        search: t.Optional(t.String()),
+      }),
+      detail: {
+        summary: "Get Posts",
+        description: "Retrieve posts with pagination and search.",
+        tags: ["Posts"],
+      },
+    }
+  )
+
   .get(
     "/:id",
     async ({ params, set }) => {
-      const post = await PostController.getPostById(params.id);
-
-      if (!post) {
-        set.status = 404;
-        return { message: "Post tidak ditemukan" };
-      }
-
-      return {
-        success: true,
-        data: {
-          id: post.id,
-          title: post.title,
-          content: post.content,
-        },
-      };
+      return PostController.getPostById(params.id, set);
     },
     {
       params: t.Object({
@@ -72,24 +67,38 @@ export const PostModule = new Elysia({ prefix: "/posts" })
       },
     }
   )
+
+  .put(
+    "/:id",
+    async ({ jwt, headers, params, body, set }) => {
+      const user = await getUserFromJWT(jwt, headers, set);
+      if (!user) return { error: "Unauthorized" };
+
+      return PostController.updatePost(params.id, user, body, set);
+    },
+    {
+      body: t.Object({
+        title: t.Optional(t.String()),
+        content: t.Optional(t.String()),
+      }),
+      params: t.Object({
+        id: t.String(),
+      }),
+      detail: {
+        summary: "Update Post",
+        description: "Update post title or content.",
+        tags: ["Posts"],
+      },
+    }
+  )
+
   .delete(
     "/:id",
     async ({ jwt, headers, params, set }) => {
       const user = await getUserFromJWT(jwt, headers, set);
+      if (!user) return { error: "Unauthorized" };
 
-      if (!user) {
-        set.status = 401;
-        return {
-          success: false,
-          message: "Unauthorized",
-        };
-      }
-
-      const result = await PostController.deletePost(params.id, user, set);
-      return {
-        success: true,
-        message: "Post deleted successfully",
-      };
+      return PostController.deletePost(params.id, user, set);
     },
     {
       params: t.Object({

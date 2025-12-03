@@ -14,7 +14,6 @@ export const CommentModule = new Elysia({ prefix: "/comments" })
     "/",
     async ({ jwt, headers, set, body }) => {
       const user = await getUserFromJWT(jwt, headers, set);
-      if (!user) return { error: "Unauthorized" };
 
       return CommentController.createComment(body, user, set);
     },
@@ -25,6 +24,27 @@ export const CommentModule = new Elysia({ prefix: "/comments" })
       }),
     }
   )
+
   .get("/post/:postId", async ({ params }) =>
     CommentController.getCommentsByPost(params.postId)
-  );
+  )
+
+  .put(
+    "/:commentId",
+    async ({ jwt, headers, set, params, body }) => {
+      const user = await getUserFromJWT(jwt, headers, set);
+
+      return CommentController.updateComment(params.commentId, body, user, set);
+    },
+    {
+      body: t.Object({
+        content: t.String(),
+      }),
+    }
+  )
+
+  .delete("/:commentId", async ({ jwt, headers, set, params }) => {
+    const user = await getUserFromJWT(jwt, headers, set);
+
+    return CommentController.deleteComment(params.commentId, user, set);
+  });

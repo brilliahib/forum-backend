@@ -18,4 +18,33 @@ export class CommentService {
       orderBy: { createdAt: "asc" },
     });
   }
+
+  async updateComment(commentId: string, userId: string, content: string) {
+    const comment = await prisma.comment.findUnique({
+      where: { id: commentId },
+    });
+
+    if (!comment || comment.authorId !== userId) {
+      throw new Error("Unauthorized or comment not found");
+    }
+
+    return prisma.comment.update({
+      where: { id: commentId },
+      data: { content },
+    });
+  }
+
+  async deleteComment(commentId: string, userId: string) {
+    const comment = await prisma.comment.findUnique({
+      where: { id: commentId },
+    });
+
+    if (!comment || comment.authorId !== userId) {
+      throw new Error("Unauthorized or comment not found");
+    }
+
+    return prisma.comment.delete({
+      where: { id: commentId },
+    });
+  }
 }

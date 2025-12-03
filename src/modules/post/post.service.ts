@@ -40,4 +40,24 @@ export class PostService {
 
     return true;
   }
+
+  async updatePost(
+    id: string,
+    userId: string,
+    data: { title?: string; content?: string }
+  ) {
+    const post = await prisma.post.findUnique({ where: { id } });
+    if (!post) return null;
+    if (post.authorId !== userId) return "FORBIDDEN";
+
+    const updated = await prisma.post.update({
+      where: { id },
+      data: {
+        title: data.title,
+        content: data.content,
+      },
+    });
+
+    return updated;
+  }
 }

@@ -2,6 +2,7 @@ import { Elysia } from "elysia";
 import bcrypt from "bcrypt";
 import prisma from "../../utils/prisma/prisma.utils";
 import jwt from "@elysiajs/jwt";
+import { fail, ok } from "../../utils/responses/response.util";
 
 export const authModule = new Elysia({ prefix: "/auth" })
   .use(
@@ -16,7 +17,7 @@ export const authModule = new Elysia({ prefix: "/auth" })
     const exist = await prisma.user.findUnique({ where: { email } });
     if (exist) {
       set.status = 400;
-      return { message: "Email sudah digunakan" };
+      return fail("Email has been registered");
     }
 
     const hashed = await bcrypt.hash(password, 10);
@@ -25,7 +26,7 @@ export const authModule = new Elysia({ prefix: "/auth" })
       data: { name, email, password: hashed },
     });
 
-    return { message: "Registrasi berhasil", user };
+    return ok("Registration successful", user);
   })
 
   .post("/login", async ({ body, jwt, set }) => {
@@ -34,13 +35,13 @@ export const authModule = new Elysia({ prefix: "/auth" })
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user) {
       set.status = 400;
-      return { message: "Email tidak ditemukan" };
+      return fail("Email not found");
     }
 
     const valid = await bcrypt.compare(password, user.password);
     if (!valid) {
       set.status = 400;
-      return { message: "Password salah" };
+      return fail("Incorrect password");
     }
 
     const token = await jwt.sign({
@@ -49,5 +50,5 @@ export const authModule = new Elysia({ prefix: "/auth" })
       role: "user",
     });
 
-    return { token };
+    return ok("Login successful", { token });
   });

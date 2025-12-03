@@ -2,6 +2,7 @@ import { Elysia } from "elysia";
 import { PostModule } from "./modules/post/post.module";
 import { CommentModule } from "./modules/comment/comment.module";
 import swagger from "@elysiajs/swagger";
+import { authModule } from "./modules/auth/auth";
 
 const app = new Elysia()
   .use(
@@ -22,6 +23,7 @@ const app = new Elysia()
     })
   )
   .get("/", () => "Welcome to the Forum API")
+  .use(authModule)
   .use(PostModule)
   .use(CommentModule)
   .listen(3000);
