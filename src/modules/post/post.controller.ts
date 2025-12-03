@@ -14,4 +14,8 @@ export const PostController = {
   async getPostById(id: string) {
     return postService.getPostById(id);
   },
+
+  async deletePost(id: string, user: any, set: any) {
+    return postService.deletePost(id, user.id);
+  },
 };

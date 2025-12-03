@@ -24,4 +24,20 @@ export class PostService {
       include: { author: true },
     });
   }
+
+  async deletePost(id: string, userId: string) {
+    const post = await prisma.post.findUnique({
+      where: { id },
+    });
+
+    if (!post) return null;
+
+    if (post.authorId !== userId) return "FORBIDDEN";
+
+    await prisma.post.delete({
+      where: { id },
+    });
+
+    return true;
+  }
 }
