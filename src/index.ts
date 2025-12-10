@@ -3,8 +3,10 @@ import { PostModule } from "./modules/post/post.module";
 import { CommentModule } from "./modules/comment/comment.module";
 import swagger from "@elysiajs/swagger";
 import { authModule } from "./modules/auth/auth";
+import { sentry } from "./plugins/sentry";
 
 const app = new Elysia()
+  .use(sentry())
   .use(
     swagger({
       path: "/docs",
@@ -28,8 +30,6 @@ const app = new Elysia()
   .use(CommentModule)
   .listen(3000);
 
-// console.log(
-//   `🦊 Elysia is running at ${app.server?.hostname}:${app.server?.port}`
-// );
-
-export default app;
+console.log(
+  `🦊 Elysia is running at ${app.server?.hostname}:${app.server?.port}`
+);
